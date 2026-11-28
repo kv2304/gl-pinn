@@ -1,0 +1,25 @@
+import math
+
+import torch
+import torch.nn as nn
+
+
+class PINN(nn.Module):
+    """Tanh MLP for the GL order parameter ψ(x) with a learnable coherence length ξ"""
+
+    def __init__(self, width=32, depth=3):
+        super().__init__()
+        layers = [nn.Linear(1, width), nn.Tanh()]
+        for _ in range(depth - 1):
+            layers += [nn.Linear(width, width), nn.Tanh()]
+        layers.append(nn.Linear(width, 1))
+        self.net = nn.Sequential(*layers)
+        self.log_xi = nn.Parameter(torch.tensor(math.log(0.5)))
+
+    def forward(self, x):
+        return self.net(x)
+
+    @property
+    def xi(self):
+        """Coherence length, trained as log ξ so it stays positive"""
+        return torch.exp(self.log_xi)
