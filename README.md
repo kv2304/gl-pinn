@@ -1,0 +1,1 @@
+# Inverse PINN for Ginzburg-Landau Theory
