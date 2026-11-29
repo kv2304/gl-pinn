@@ -23,3 +23,12 @@ class PINN(nn.Module):
     def xi(self):
         """Coherence length, trained as log ξ so it stays positive"""
         return torch.exp(self.log_xi)
+
+
+def residual(model, x):
+    """GL residual ξ²ψ'' + ψ − ψ³ of the network at points x"""
+    x = x.requires_grad_(True)
+    psi = model(x)
+    dpsi = torch.autograd.grad(psi, x, torch.ones_like(psi), create_graph=True)[0]
+    d2psi = torch.autograd.grad(dpsi, x, torch.ones_like(dpsi), create_graph=True)[0]
+    return model.xi**2 * d2psi + psi - psi**3
