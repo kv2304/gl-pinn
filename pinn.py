@@ -32,3 +32,11 @@ def residual(model, x):
     dpsi = torch.autograd.grad(psi, x, torch.ones_like(psi), create_graph=True)[0]
     d2psi = torch.autograd.grad(dpsi, x, torch.ones_like(dpsi), create_graph=True)[0]
     return model.xi**2 * d2psi + psi - psi**3
+
+
+def loss_fn(model, x_data, psi_data, x_col):
+    """Data, physics and ψ(0) = 0 boundary losses, as a total and separately"""
+    data = ((model(x_data) - psi_data) ** 2).mean()
+    physics = (residual(model, x_col) ** 2).mean()
+    boundary = (model(torch.zeros(1, 1)) ** 2).mean()
+    return data + physics + boundary, (data, physics, boundary)
