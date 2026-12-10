@@ -2,7 +2,9 @@ import math
 
 import torch
 import torch.nn as nn
+import numpy as np
 
+from data import make_data
 
 class PINN(nn.Module):
     """Tanh MLP for the GL order parameter ψ(x) with a learnable coherence length ξ"""
@@ -58,3 +60,15 @@ def train(model, x_data, psi_data, x_col, steps=5000, lr=1e-3):
         if step % 500 == 0:
             print(f"{step:5d}  ξ = {model.xi.item():.4f}  loss = {loss.item():.2e}")
     return history
+
+
+if __name__ == "__main__":
+    xi_true = 1.0
+    x, psi = make_data(xi=xi_true, n=50, noise=0.03, rng=np.random.default_rng(0))
+    x_data = torch.tensor(x, dtype=torch.float32).reshape(-1,1)
+    psi_data = torch.tensor(psi, dtype=torch.float32).reshape(-1,1)
+    x_col = torch.linspace(0,10,200).reshape(-1,1)
+    model = PINN()
+    history = train(model, x_data, psi_data, x_col)
+    xi = model.xi.item()
+    print(f"ξ recovered = {xi:.4f}  (true {xi_true}, error {abs(xi - xi_true) / xi_true * 100:.1f}%)")
