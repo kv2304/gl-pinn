@@ -5,6 +5,7 @@ import torch.nn as nn
 import numpy as np
 
 from data import make_data
+from plots import plot_results
 
 class PINN(nn.Module):
     """Tanh MLP for the GL order parameter ψ(x) with a learnable coherence length ξ"""
@@ -72,3 +73,4 @@ if __name__ == "__main__":
     history = train(model, x_data, psi_data, x_col)
     xi = model.xi.item()
     print(f"ξ recovered = {xi:.4f}  (true {xi_true}, error {abs(xi - xi_true) / xi_true * 100:.1f}%)")
+    plot_results(model, x, psi, history, xi_true, noise=0.03)
