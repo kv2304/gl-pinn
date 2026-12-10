@@ -40,3 +40,21 @@ def loss_fn(model, x_data, psi_data, x_col):
     physics = (residual(model, x_col) ** 2).mean()
     boundary = (model(torch.zeros(1, 1)) ** 2).mean()
     return data + physics + boundary, (data, physics, boundary)
+
+
+def train(model, x_data, psi_data, x_col, steps=5000, lr=1e-3):
+    """Train the network and ξ with Adam, recording ξ and the loss parts each step"""
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    history = {"xi": [], "data": [], "physics": [], "boundary": []}
+    for step in range(steps):
+        opt.zero_grad()
+        loss, (data, physics, boundary) = loss_fn(model, x_data, psi_data, x_col)
+        loss.backward()
+        opt.step()
+        history["xi"].append(model.xi.item())
+        history["data"].append(data.item())
+        history["physics"].append(physics.item())
+        history["boundary"].append(boundary.item())
+        if step % 500 == 0:
+            print(f"{step:5d}  ξ = {model.xi.item():.4f}  loss = {loss.item():.2e}")
+    return history
